@@ -75,6 +75,75 @@ spring.jpa.show-sql=true
 
 Remova a dependência do pom.xml.
 
+🧪 Testes
+
+Os testes unitários dos casos de uso utilizam JUnit 5 e Mockito para simular o
+`CustomerRepository`, sem precisar acessar o banco de dados. Eles cobrem:
+
+- Criação de cliente com CPF disponível e tentativa de criação com CPF já cadastrado.
+- Adição de telefone e tentativa de adicionar telefone para cliente inexistente.
+- Remoção de telefone e tentativa de remoção para cliente inexistente.
+
+Para executar todos os testes pelo Maven, na raiz do projeto:
+
+```bash
+mvn test
+```
+
+Para executar somente os testes unitários dos casos de uso:
+
+```bash
+mvn -Dtest=CreateCustomerUseCaseTest,AddPhoneToCustomerUseCaseTest,RemovePhoneFromCustomerUseCaseTest test
+```
+
+📬 Exemplos de requisições no Postman
+
+Inicie a aplicação e crie uma requisição no Postman para `http://localhost:8080`.
+Nos exemplos com JSON, selecione **Body > raw > JSON**. O Postman enviará o
+`Content-Type: application/json`.
+
+**1. Criar cliente**
+
+- Método: `POST`
+- URL: `http://localhost:8080/customers`
+- Body:
+
+```json
+{
+  "name": "Maria Silva",
+  "cpf": "12345678901"
+}
+```
+
+Resposta esperada (`200 OK`), com o identificador gerado pelo sistema:
+
+```json
+{
+  "id": "UUID_DO_CLIENTE",
+  "name": "Maria Silva",
+  "cpf": "12345678901"
+}
+```
+
+**2. Adicionar telefone ao cliente**
+
+- Método: `POST`
+- URL: `http://localhost:8080/customers/UUID_DO_CLIENTE/phones`
+- Substitua `UUID_DO_CLIENTE` pelo `id` retornado na criação do cliente.
+- Body:
+
+```json
+{
+  "countryCode": "55",
+  "ddd": "11",
+  "number": "912345678",
+  "type": "MOBILE"
+}
+```
+
+A requisição retorna `200 OK` sem corpo. Para telefones `MOBILE`, o número deve
+conter 9 dígitos e começar com `9`; o campo `type` aceita `MOBILE` ou `LANDLINE`.
+
 🚀 Tecnologias Utilizadas
 
 Java
@@ -86,6 +155,8 @@ Spring Data JPA
 Hibernate
 
 H2 Database Engine
+
+JUnit 5
 
 📌 Aprendizados
 
